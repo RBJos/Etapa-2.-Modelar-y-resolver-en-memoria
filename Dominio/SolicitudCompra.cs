@@ -14,7 +14,7 @@
 		private DateOnly _fecha;
 		public DateOnly fecha {	get { return _fecha; } set { _fecha = value; } }
 
-		private string _estado = estadoSolicitud.borrador.ToString();
+		private string _estado;
 		public string estado { get { return _estado; } set { _estado = value; } }
 
 
