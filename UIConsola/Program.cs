@@ -1,63 +1,95 @@
-﻿using System;
+﻿using Core.BLL.DTOs;
+using Core.BLL.Servicios;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dominio;
+using System.Threading.Tasks;
+
 namespace UIConsola;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
-        List<Producto> catalogoProductos = new List<Producto>();
-        catalogoProductos.Add(new Producto(1, 1001, "Producto 1", 10.5m, 1));
-        catalogoProductos.Add(new Producto(2, 1002, "Producto 2", 20.0m, 1));
-        catalogoProductos.Add(new Producto(3, 1003, "Producto 3", 15.0m, 1));
+        var servicios = new ServiceCollection();
 
-        var solicitud = new SolicitudCompra
+        servicios.AddDbContext<Infraestructura.DAL.DbfirstStileContext>();
+     
+        servicios.AddScoped<SolicitudCompraServicio>();
+        servicios.AddScoped<ProductoServicio>();
+
+        var provider = servicios.BuildServiceProvider();
+
+        var servicioSolicitudes = provider.GetRequiredService<SolicitudCompraServicio>();
+        var servicioProductos = provider.GetRequiredService<ProductoServicio>();
+
+        
+        //Crea una nueva solicitud de compra
+        /*
+        var request = new SolicitudCompraRequestDTO
         {
-            folio = 1,
-            solicitante = "Juan Pérez",
-            fecha = DateOnly.FromDateTime(DateTime.Now),
-            estado = SolicitudCompra.estadoSolicitud.borrador.ToString(),
-            observaciones = "Solicitud de compra de productos"
+            SolicitanteDTO = "Juan Perez",
+            ObservacionesDTO = "Compra fin de mes",
+            DetallesDTO = new List<SolicitudCompraDetalleDTO> 
+            { 
+                new() { CodigoDTO = servicioProductos.ObtenerProductoPorId(1005).Codigo, CantidadDTO = 2, PrecioDTO = servicioProductos.ObtenerProductoPorId(1008).PrecioReferencia },
+                new() { CodigoDTO = servicioProductos.ObtenerProductoPorId(1009).Codigo, CantidadDTO = 1, PrecioDTO = servicioProductos.ObtenerProductoPorId(1003).PrecioReferencia},
+                //new() { CodigoDTO = servicioProductos.ObtenerProductoPorId(1005).Codigo, CantidadDTO = 4, PrecioDTO = servicioProductos.ObtenerProductoPorId(1005).PrecioReferencia},
+            }
         };
 
-        try
+        await servicioSolicitudes.CrearSoliciutCompra(request);
+        */
+
+
+        
+        //Consulta una solicitud por folio
+        
+        var solicitudConsultada = await servicioSolicitudes.ObtenerSolicituCompraPorFolio(2);
+        if(solicitudConsultada == null)
         {
-            var detalle1 = new SolicitudCompraDetalle (1, solicitud.id, catalogoProductos[0].id, 2, catalogoProductos[0].precioReferencia, catalogoProductos[0].precioReferencia * 2);
-            solicitud.AgregarDetalle(detalle1);
-            var detalle2 = new SolicitudCompraDetalle (2, solicitud.id, catalogoProductos[1].id, 1, catalogoProductos[1].precioReferencia, catalogoProductos[1].precioReferencia * 1);
-            solicitud.AgregarDetalle(detalle2);
-            //Intento de agregar un producto duplicado
-            //var detalle3 = new SolicitudCompraDetalle (3, solicitud.id, catalogoProductos[1].id, 1, catalogoProductos[1].precioReferencia, catalogoProductos[1].precioReferencia * 1);
-            //solicitud.AgregarDetalle(detalle3);
-            //Intento de agregar un producto con precio negativo
-            var detalle4 = new SolicitudCompraDetalle (4, solicitud.id, catalogoProductos[2].id, 1, catalogoProductos[2].precioReferencia * -1, catalogoProductos[2].precioReferencia * 1);
-            solicitud.AgregarDetalle(detalle4);
+            Console.WriteLine("Solicitud no existe.");
         }
-        catch (InvalidOperationException ex)
+        else
         {
-            Console.WriteLine("Error: No se puede agregar un producto duplicado a la solicitud.");
+            Console.WriteLine($"Folio Solicitud: {solicitudConsultada.FolioDTO}");
         }
-        catch (ArgumentException ex)
+        
+
+        
+        //Cambia el estado de una solicitud.
+        /*
+        await servicioSolicitudes.EnviarSolicitud(solicitudConsultada);
+        */
+
+        
+        //Modifica una solicitud consultada.
+        SolicitudCompraRequestDTO SolicitudAModificar = new SolicitudCompraRequestDTO();
+
+        SolicitudAModificar.FolioDTO = solicitudConsultada.FolioDTO;
+        SolicitudAModificar.SolicitanteDTO = "José Nini";
+        SolicitudAModificar.ObservacionesDTO = solicitudConsultada.ObservacionesDTO;
+        SolicitudAModificar.DetallesDTO = new List<SolicitudCompraDetalleDTO>();
+
+        foreach(var detalle in solicitudConsultada.detallesDTO)
         {
-            Console.WriteLine("Error: No se puede agregar un producto con precio negativo a la solicitud.");
-        }
-        finally
-        {
-            Console.WriteLine("Continua trabajando");
+            SolicitudAModificar.DetallesDTO.Add(detalle);
         }
 
-        Console.WriteLine($"Solicitud de Compra.\n\nFolio: {solicitud.folio}, Solicitante: {solicitud.solicitante}, Fecha: {solicitud.fecha}, Estado: {solicitud.estado}, Observaciones: {solicitud.observaciones}, Total: {solicitud.total}\n");
 
-        Console.WriteLine("Productos en la solicitud:");
-
-        Console.WriteLine("ID\tProducto\tCantidad\tPrecio\tSubtotal");
-        foreach (var detalle in solicitud.detalles)
+        SolicitudAModificar.DetallesDTO.Add(new SolicitudCompraDetalleDTO
         {
-            Console.WriteLine($"{detalle.id}\t{catalogoProductos.First(p => p.id == detalle.producto).descripcion}\t{detalle.cantidad}\t\t{detalle.precio}\t{detalle.subtotal}");
-        }
+            CodigoDTO = servicioProductos.ObtenerProductoPorId(1009).Codigo,
+            CantidadDTO = 2,
+            PrecioDTO = servicioProductos.ObtenerProductoPorId(1009).PrecioReferencia,
+            SubtotalDTO = 2 * servicioProductos.ObtenerProductoPorId(1009).PrecioReferencia
 
+        });
+
+        SolicitudAModificar.DetallesDTO.Remove(SolicitudAModificar.DetallesDTO.FirstOrDefault(d => d.CodigoDTO == 1005));
+       
+        await servicioSolicitudes.ModificarSolicitudCompra(SolicitudAModificar);
     }
 }
 

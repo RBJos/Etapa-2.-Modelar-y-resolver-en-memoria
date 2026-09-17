@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="Dominio/Dominio.csproj" />
+  <Project Path="Core.BLL/Core.BLL.csproj" Id="fd996f8d-6caa-4a41-924d-6960333c42dc" />
+  <Project Path="Dominio/Infraestructura.DAL.csproj" Id="12f3cf19-f88c-0774-969f-8840f52c7312" />
   <Project Path="UIConsola/UIConsola.csproj" />
 </Solution>
