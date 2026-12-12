@@ -6,11 +6,11 @@ Etapa 1. Comprender antes de programar
 Etapa 2. Modelar y resolver en memoria 
 
 ## 1. Resumen y alcance
-Este proyecto tiene como objetivo **La implementación didáctica de una solución acotada, funcional, reproducible y documentada compuesta de una web API, una interfaz web sencilla y una base de datos.**, incluyendo:
+Este proyecto tiene como objetivo **Una implementación didáctica de una solución acotada, funcional, reproducible y documentada compuesta de una web API, una interfaz web sencilla y una base de datos.**, incluyendo las siguientes
+funcionalidades:
 
-- Funcionalidades principales.
-Captura, modificación, eliminación y actualización de solicitudes de compra.  
-Generación de un reporte de las ventas realizadas entre distintas fechas y un resumen global de ventas por estado y su importe total.
+Creación, consulta, Actualización y envío de solicitudes de compra.  
+Generación de un reporte de ventas realizadas entre un rango de fechas y un resumen global de ventas por estado y su importe total.
 ---
 
 ## 2. Requisitos para ejecutar
@@ -25,7 +25,8 @@ Generación de un reporte de las ventas realizadas entre distintas fechas y un r
 
 ## 7. Decisiones y alternativas
 Base de datos: SQL LocalDB por practicidad ya que no se requiere configuración compleja y esta integrado con Visual Studio  
-Framework backend: .NET 10 por rendimiento y soporte a largo plazo al ser una versión tipo LTS.  
+Framework 
+backend: .NET 10 por rendimiento y soporte a largo plazo al ser una versión tipo LTS.  
 Alternativas evaluadas: SQL SERVER DEVELOPER, MySQL, SQL EN DOCKER.
 
 ---
